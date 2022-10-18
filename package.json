@@ -3,7 +3,7 @@
   "name": "@mate-academy/case-transformer-server",
   "author": "Mate academy",
   "scripts": {
-    "start": "node main.js",
+    "start": "node init && node main.js",
     "test": "mocha",
     "test:watch": "mocha --watch",
     "lint": "eslint .",
