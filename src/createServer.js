@@ -1,3 +1,4 @@
+/* eslint-disable max-len */
 const http = require('http');
 const { convertToCase } = require('./convertToCase');
 
@@ -8,7 +9,7 @@ function createServer(PORT) {
       console.log(`problem with request: ${e.message}`);
     });
 
-    const normalizedURL = new URL(req.url, `http://localhost:${PORT}`);
+    const normalizedURL = new URL(req.url, `http://localhost`);
 
     const textToConvert = normalizedURL.pathname.slice(1);
     const caseName = normalizedURL.searchParams.get('toCase');
@@ -17,19 +18,22 @@ function createServer(PORT) {
 
     if (!textToConvert) {
       errors.push({
-        message: 'Text to convert is required.',
+        message:
+          'Text to convert is required. Correct request is: "/<TEXT_TO_CONVERT>?toCase=<CASE_NAME>".',
       });
     }
 
     if (!caseName) {
       errors.push({
-        message: '"toCase" query param is required.',
+        message:
+          '"toCase" query param is required. Correct request is: "/<TEXT_TO_CONVERT>?toCase=<CASE_NAME>".',
       });
     } else if (
       !['SNAKE', 'KEBAB', 'CAMEL', 'PASCAL', 'UPPER'].includes(caseName)
     ) {
       errors.push({
-        message: 'This case is not supported.',
+        message:
+          'This case is not supported. Available cases: SNAKE, KEBAB, CAMEL, PASCAL, UPPER.',
       });
     }
 
