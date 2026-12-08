@@ -1,3 +1,61 @@
-// Write code here
-// Also, you can create additional files in the src folder
-// and import (require) them here
+const http = require('http');
+const { convertToCase } = require('./convertToCase');
+
+function createServer(PORT) {
+  return http.createServer((req, res) => {
+    req.on('error', (e) => {
+      // eslint-disable-next-line no-console
+      console.log(`problem with request: ${e.message}`);
+    });
+
+    const normalizedURL = new URL(req.url, `http://localhost:${PORT}`);
+
+    const textToConvert = normalizedURL.pathname.slice(1);
+    const caseName = normalizedURL.searchParams.get('toCase');
+
+    const errors = [];
+
+    if (!textToConvert) {
+      errors.push({
+        message: 'Text to convert is required.',
+      });
+    }
+
+    if (!caseName) {
+      errors.push({
+        message: '"toCase" query param is required.',
+      });
+    } else if (
+      !['SNAKE', 'KEBAB', 'CAMEL', 'PASCAL', 'UPPER'].includes(caseName)
+    ) {
+      errors.push({
+        message: 'This case is not supported.',
+      });
+    }
+
+    res.setHeader('Content-Type', 'application/json');
+
+    if (errors.length > 0) {
+      res.writeHead(400, 'Bad request');
+      res.end(JSON.stringify({ errors }));
+
+      return;
+    }
+
+    const result = convertToCase(textToConvert, caseName);
+
+    const response = {
+      originalCase: result.originalCase,
+      targetCase: caseName,
+      originalText: textToConvert,
+      convertedText: result.convertedText,
+    };
+
+    res.writeHead(200, 'OK');
+    res.end(JSON.stringify(response));
+  });
+}
+
+module.exports = {
+  createServer,
+};
