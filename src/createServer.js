@@ -7,9 +7,10 @@ function createServer() {
   return http.createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
 
-    const normalizedURL = new URL(req.url, 'http://localhost');
-    const textToConvert = normalizedURL.pathname.slice(1);
-    const toCase = normalizedURL.searchParams.get('toCase');
+    const [rawPath, queryString] = req.url.split('?');
+    const textToConvert = rawPath.slice(1);
+    const searchParams = new URLSearchParams(queryString);
+    const toCase = searchParams.get('toCase');
     const errors = [];
 
     if (textToConvert.length === 0) {
