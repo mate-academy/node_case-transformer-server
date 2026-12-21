@@ -5,10 +5,11 @@ function createServer() {
   return http.createServer((request, response) => {
     const errors = [];
     const urlString = request.url || '';
-    const host = request.headers.host || 'localhost';
-    const url = new URL(urlString, `http://${host}`);
-    const originalText = url.pathname.replace(/^\/+/, '');
-    const toCase = url.searchParams.get('toCase');
+    const [text, query] = urlString.split('?');
+    const originalText = text.replace(/^\/+/, '');
+    const params = new URLSearchParams(query);
+    const toCase = params.get('toCase');
+    const CASES = ['SNAKE', 'KEBAB', 'CAMEL', 'PASCAL', 'UPPER'];
 
     if (!originalText) {
       errors.push({
@@ -25,8 +26,6 @@ function createServer() {
           '"toCase" query param is required. Correct request is: "/<TEXT_TO_CONVERT>?toCase=<CASE_NAME>".',
       });
     }
-
-    const CASES = ['SNAKE', 'KEBAB', 'CAMEL', 'PASCAL', 'UPPER'];
 
     if (toCase && !CASES.includes(toCase)) {
       errors.push({
